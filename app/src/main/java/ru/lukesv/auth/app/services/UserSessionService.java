@@ -5,8 +5,8 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.models.redis.UserSession;
-import ru.lukesv.login.app.repositories.redis.UserSessionRepository;
+import ru.lukesv.auth.app.models.redis.UserSession;
+import ru.lukesv.auth.app.repositories.redis.UserSessionRepository;
 
 /** Сервис для работы с сессиями пользователей. */
 @Service

@@ -12,7 +12,7 @@ class AuthApp {
 
   /** Основной метод сервиса. */
   static void main(String[] args) {
-    SpringApplication.run(LoginApp.class, args);
+    SpringApplication.run(AuthApp.class, args);
   }
 
   // endregion

@@ -9,8 +9,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.codes.error.LoginServiceErrors;
-import ru.lukesv.login.app.properties.OidcProperties;
+import ru.lukesv.auth.app.codes.error.AuthServiceErrors;
+import ru.lukesv.auth.app.properties.OidcProperties;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 /**
@@ -81,12 +81,12 @@ public class OidcLoginRequestValidator {
       redirectUrl = new URI(redirectUrlString);
     } catch (URISyntaxException e) {
       throw new ServiceException(
-          HttpStatus.BAD_REQUEST, LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT);
+          HttpStatus.BAD_REQUEST, AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT);
     }
 
     if (redirectUrl.getScheme() == null || redirectUrl.getHost() == null) {
       throw new ServiceException(
-          HttpStatus.BAD_REQUEST, LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT);
+          HttpStatus.BAD_REQUEST, AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT);
     }
 
     return redirectUrl;
@@ -102,7 +102,7 @@ public class OidcLoginRequestValidator {
   private void requireHttpsRedirectUriScheme(URI redirectUrl) {
     if (!"https".equalsIgnoreCase(redirectUrl.getScheme())) {
       throw new ServiceException(
-          HttpStatus.BAD_REQUEST, LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME);
+          HttpStatus.BAD_REQUEST, AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME);
     }
   }
 
@@ -121,7 +121,7 @@ public class OidcLoginRequestValidator {
         .getAllowedBaseUrlsForUserRedirect()
         .contains(schemeAndHostInLowerCase)) {
       throw new ServiceException(
-          HttpStatus.BAD_REQUEST, LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST);
+          HttpStatus.BAD_REQUEST, AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST);
     }
   }
 

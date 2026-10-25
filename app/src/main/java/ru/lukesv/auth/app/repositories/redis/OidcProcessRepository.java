@@ -7,9 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.params.HSetExParams;
-import ru.lukesv.login.app.models.redis.OidcProcess;
-import ru.lukesv.login.app.properties.OidcProperties;
-import ru.lukesv.login.shared.constants.RedisKeys;
+import ru.lukesv.auth.app.models.redis.OidcProcess;
+import ru.lukesv.auth.app.properties.OidcProperties;
+import ru.lukesv.auth.shared.constants.RedisKeys;
 import tools.jackson.databind.ObjectMapper;
 
 /** Репозиторий для работы с процессами OIDC. */

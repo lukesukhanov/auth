@@ -5,7 +5,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import ru.lukesv.login.app.dtos.service.OidcTokensDTO;
+import ru.lukesv.auth.app.dtos.service.OidcTokensDTO;
 import ru.lukesv.shared.utils.JwtUtils;
 
 /** Сессия пользователя. */

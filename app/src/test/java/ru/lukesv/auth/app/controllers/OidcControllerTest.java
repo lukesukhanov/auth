@@ -49,8 +49,8 @@ import org.testcontainers.utility.DockerImageName;
 import redis.clients.jedis.CommandArguments;
 import redis.clients.jedis.Protocol;
 import redis.clients.jedis.RedisClient;
-import ru.lukesv.login.shared.constants.CookieNames;
-import ru.lukesv.login.shared.constants.RedisKeys;
+import ru.lukesv.auth.shared.constants.CookieNames;
+import ru.lukesv.auth.shared.constants.RedisKeys;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 

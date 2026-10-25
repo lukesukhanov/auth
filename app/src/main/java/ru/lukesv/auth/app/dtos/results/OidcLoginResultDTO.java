@@ -1,4 +1,4 @@
-package ru.lukesv.login.app.dtos.results;
+package ru.lukesv.auth.app.dtos.results;
 
 import java.time.Instant;
 import lombok.AccessLevel;
@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import ru.lukesv.login.app.enums.OidcLoginStatus;
+import ru.lukesv.auth.app.enums.OidcLoginStatus;
 
 /** Результат логина через OIDC. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

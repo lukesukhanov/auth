@@ -1,4 +1,4 @@
 @NullMarked
-package ru.lukesv.login.app.dtos.results;
+package ru.lukesv.auth.app.dtos.results;
 
 import org.jspecify.annotations.NullMarked;

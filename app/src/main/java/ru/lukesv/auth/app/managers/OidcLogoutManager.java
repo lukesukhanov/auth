@@ -5,11 +5,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.clients.OidcProviderClient;
-import ru.lukesv.login.app.models.redis.UserSession;
-import ru.lukesv.login.app.services.OidcSessionUserSessionService;
-import ru.lukesv.login.app.services.UserSessionLockService;
-import ru.lukesv.login.app.services.UserSessionService;
+import ru.lukesv.auth.app.clients.OidcProviderClient;
+import ru.lukesv.auth.app.models.redis.UserSession;
+import ru.lukesv.auth.app.services.OidcSessionUserSessionService;
+import ru.lukesv.auth.app.services.UserSessionLockService;
+import ru.lukesv.auth.app.services.UserSessionService;
 import ru.lukesv.shared.utils.SecretUtils;
 
 /** Менеджер для выхода пользователя из системы. */

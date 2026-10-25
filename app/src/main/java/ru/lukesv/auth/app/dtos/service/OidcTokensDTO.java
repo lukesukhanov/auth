@@ -1,12 +1,12 @@
-package ru.lukesv.login.app.dtos.service;
+package ru.lukesv.auth.app.dtos.service;
 
 import java.time.Duration;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import ru.lukesv.login.app.clients.validators.GetTokensByAuthorizationCodeResponseValidator;
-import ru.lukesv.login.app.clients.validators.RefreshTokensResponseValidator;
+import ru.lukesv.auth.app.clients.validators.GetTokensByAuthorizationCodeResponseValidator;
+import ru.lukesv.auth.app.clients.validators.RefreshTokensResponseValidator;
 
 /** OIDC токены. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

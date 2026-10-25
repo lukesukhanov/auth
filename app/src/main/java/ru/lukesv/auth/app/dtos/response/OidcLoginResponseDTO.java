@@ -6,8 +6,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import ru.lukesv.login.app.dtos.results.OidcLoginResultDTO;
-import ru.lukesv.login.app.enums.OidcLoginStatus;
+import ru.lukesv.auth.app.dtos.results.OidcLoginResultDTO;
+import ru.lukesv.auth.app.enums.OidcLoginStatus;
 
 /**
  * Тело ответа для создания нового процесса OIDC или обновления существующей сессии пользователя.

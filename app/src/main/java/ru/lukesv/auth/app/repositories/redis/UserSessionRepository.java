@@ -8,8 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.params.HSetExParams;
-import ru.lukesv.login.app.models.redis.UserSession;
-import ru.lukesv.login.shared.constants.RedisKeys;
+import ru.lukesv.auth.app.models.redis.UserSession;
+import ru.lukesv.auth.shared.constants.RedisKeys;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 

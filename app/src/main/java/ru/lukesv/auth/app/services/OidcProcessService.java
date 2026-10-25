@@ -4,8 +4,8 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.models.redis.OidcProcess;
-import ru.lukesv.login.app.repositories.redis.OidcProcessRepository;
+import ru.lukesv.auth.app.models.redis.OidcProcess;
+import ru.lukesv.auth.app.repositories.redis.OidcProcessRepository;
 
 /** Сервис для работы с процессами OIDC. */
 @Service

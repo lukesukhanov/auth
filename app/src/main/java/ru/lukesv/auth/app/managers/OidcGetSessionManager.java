@@ -4,7 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.dtos.results.OidcActualizeSessionResultDTO;
+import ru.lukesv.auth.app.dtos.results.OidcActualizeSessionResultDTO;
 
 /** Менеджер для получения текущей сессии пользователя. */
 @Service

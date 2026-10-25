@@ -14,8 +14,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
-import ru.lukesv.login.app.codes.error.LoginServiceErrors;
-import ru.lukesv.login.app.properties.OidcProperties;
+import ru.lukesv.auth.app.codes.error.AuthServiceErrors;
+import ru.lukesv.auth.app.properties.OidcProperties;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 class OidcLoginRequestValidatorTest {
@@ -28,20 +28,19 @@ class OidcLoginRequestValidatorTest {
 
   private static Stream<Arguments> incorrectRedirectUrls() {
     return Stream.of(
-        arguments("https://app.test:8443/path", LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST),
-        arguments("https://other.test/path", LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST),
+        arguments("https://app.test:8443/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST),
+        arguments("https://other.test/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST),
         arguments(
-            "https://app.test:443@evil.test/path",
-            LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST),
-        arguments("http://localhost/path", LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
-        arguments("http://localhost:3000/path", LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
-        arguments("http://app.test:443/path", LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
-        arguments("ftp://app.test:443/path", LoginServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
-        arguments("/relative/path", LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
-        arguments("//app.test/path", LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
-        arguments("mailto:user@app.test", LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
-        arguments("https://app test/path", LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
-        arguments("", LoginServiceErrors.INCORRECT_REDIRECT_URL_FORMAT));
+            "https://app.test:443@evil.test/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_HOST),
+        arguments("http://localhost/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
+        arguments("http://localhost:3000/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
+        arguments("http://app.test:443/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
+        arguments("ftp://app.test:443/path", AuthServiceErrors.NOT_ALLOWED_REDIRECT_URL_SCHEME),
+        arguments("/relative/path", AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
+        arguments("//app.test/path", AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
+        arguments("mailto:user@app.test", AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
+        arguments("https://app test/path", AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT),
+        arguments("", AuthServiceErrors.INCORRECT_REDIRECT_URL_FORMAT));
   }
 
   // endregion
@@ -63,7 +62,7 @@ class OidcLoginRequestValidatorTest {
   @MethodSource("incorrectRedirectUrls")
   @DisplayName("validate отклоняет недопустимый URL с ошибкой 400")
   void validate_incorrectRedirectUrl_throws(
-      String redirectUrl, LoginServiceErrors expectedServiceError) {
+      String redirectUrl, AuthServiceErrors expectedServiceError) {
     assertThatExceptionOfType(ServiceException.class)
         .isThrownBy(() -> this.validator.validate(redirectUrl))
         .satisfies(

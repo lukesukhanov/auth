@@ -16,9 +16,9 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-import ru.lukesv.login.app.constants.OidcConstants;
-import ru.lukesv.login.app.dtos.response.GetTokensResponseDTO;
-import ru.lukesv.login.app.properties.OidcProperties;
+import ru.lukesv.auth.app.constants.OidcConstants;
+import ru.lukesv.auth.app.dtos.response.GetTokensResponseDTO;
+import ru.lukesv.auth.app.properties.OidcProperties;
 import ru.lukesv.shared.constants.OAuthTokenType;
 
 /** Клиент для работы с провайдером OIDC. */

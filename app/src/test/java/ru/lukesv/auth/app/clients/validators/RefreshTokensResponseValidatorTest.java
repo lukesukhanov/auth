@@ -24,8 +24,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.invocation.InvocationOnMock;
-import ru.lukesv.login.app.dtos.response.GetTokensResponseDTO;
-import ru.lukesv.login.app.dtos.results.ValidateIdTokenResultDTO;
+import ru.lukesv.auth.app.dtos.response.GetTokensResponseDTO;
+import ru.lukesv.auth.app.dtos.results.ValidateIdTokenResultDTO;
 import ru.lukesv.shared.exceptions.HttpClientResponseValidationException;
 
 class RefreshTokensResponseValidatorTest {

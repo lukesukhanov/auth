@@ -21,8 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.codes.error.LoginServiceErrors;
-import ru.lukesv.login.app.properties.OidcProperties;
+import ru.lukesv.auth.app.codes.error.AuthServiceErrors;
+import ru.lukesv.auth.app.properties.OidcProperties;
 import ru.lukesv.shared.constants.JwtClaims;
 import ru.lukesv.shared.exceptions.InvalidJwtException;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
@@ -182,7 +182,7 @@ public class OidcBackchannelLogoutRequestValidator {
   // region Private static
 
   private static ServiceException incorrectLogoutToken() {
-    return new ServiceException(HttpStatus.BAD_REQUEST, LoginServiceErrors.INCORRECT_LOGOUT_TOKEN);
+    return new ServiceException(HttpStatus.BAD_REQUEST, AuthServiceErrors.INCORRECT_LOGOUT_TOKEN);
   }
 
   // endregion

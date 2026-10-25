@@ -4,8 +4,8 @@ import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.properties.OidcProperties;
-import ru.lukesv.login.app.repositories.redis.UserSessionLockRepository;
+import ru.lukesv.auth.app.properties.OidcProperties;
+import ru.lukesv.auth.app.repositories.redis.UserSessionLockRepository;
 
 /** Сервис для работы с локами для синхронизации обновления сессии пользователя. */
 @Service

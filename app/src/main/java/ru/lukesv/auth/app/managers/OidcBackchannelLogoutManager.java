@@ -5,7 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.services.OidcSessionUserSessionService;
+import ru.lukesv.auth.app.services.OidcSessionUserSessionService;
 
 /** Менеджер для выхода пользователя из системы по запросу OIDC провайдера (back-channel logout). */
 @Service

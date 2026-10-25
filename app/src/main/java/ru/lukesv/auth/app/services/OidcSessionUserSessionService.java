@@ -5,7 +5,7 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.repositories.redis.OidcSessionUserSessionRepository;
+import ru.lukesv.auth.app.repositories.redis.OidcSessionUserSessionRepository;
 
 /** Сервис для работы со связками OIDC сессий и сессий пользователей. */
 @Service

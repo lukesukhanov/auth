@@ -7,7 +7,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import redis.clients.jedis.RedisClient;
-import ru.lukesv.login.shared.constants.RedisKeys;
+import ru.lukesv.auth.shared.constants.RedisKeys;
 
 /**
  * Репозиторий для работы со связками OIDC сессий и сессий пользователей.

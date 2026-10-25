@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.params.SetParams;
-import ru.lukesv.login.shared.constants.RedisKeys;
+import ru.lukesv.auth.shared.constants.RedisKeys;
 
 /** Репозиторий для работы с локами для обновления сессии пользователя. */
 @Repository

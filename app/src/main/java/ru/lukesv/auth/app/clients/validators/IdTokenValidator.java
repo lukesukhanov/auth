@@ -11,8 +11,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
-import ru.lukesv.login.app.dtos.results.ValidateIdTokenResultDTO;
-import ru.lukesv.login.app.properties.OidcProperties;
+import ru.lukesv.auth.app.dtos.results.ValidateIdTokenResultDTO;
+import ru.lukesv.auth.app.properties.OidcProperties;
 import ru.lukesv.shared.exceptions.InvalidJwtException;
 import ru.lukesv.shared.utils.JwtUtils;
 

@@ -1,4 +1,4 @@
-package ru.lukesv.login.app.dtos.results;
+package ru.lukesv.auth.app.dtos.results;
 
 import java.time.Instant;
 import java.util.EnumSet;
