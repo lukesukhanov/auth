@@ -1,0 +1,126 @@
+package ru.lukesv.auth.app.managers;
+
+import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import ru.lukesv.login.app.clients.OidcProviderClient;
+import ru.lukesv.login.app.models.redis.UserSession;
+import ru.lukesv.login.app.services.OidcSessionUserSessionService;
+import ru.lukesv.login.app.services.UserSessionLockService;
+import ru.lukesv.login.app.services.UserSessionService;
+import ru.lukesv.shared.utils.SecretUtils;
+
+/** Менеджер для выхода пользователя из системы. */
+@Service
+@Slf4j
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+public class OidcLogoutManager {
+  // region Dependencies
+
+  private final OidcProviderClient oidcProviderClient;
+
+  private final OidcSessionUserSessionService oidcSessionUserSessionService;
+
+  private final UserSessionLockService userSessionLockService;
+
+  private final UserSessionService userSessionService;
+
+  // endregion
+  // region Public
+
+  /**
+   * Выходит из системы.
+   *
+   * <p>Берёт лок для обновления сессии, чтобы дождаться идущего обновления токенов и отозвать
+   * актуальные токены. <br>
+   * Если лок взять не удалось, всё равно закрывает сессию: обновление токенов не восстановит
+   * удалённую сессию.
+   *
+   * @param userSessionId ID сессии пользователя.
+   */
+  public void logout(String userSessionId) {
+    String lockOwnerToken = SecretUtils.createSecret();
+    boolean lockIsAcquired = this.userSessionLockService.acquire(userSessionId, lockOwnerToken);
+
+    if (!lockIsAcquired) {
+      LOGGER.warn("Failed to acquire user session lock, logging out without it");
+    }
+
+    try {
+      this.logoutWithoutLock(userSessionId);
+    } finally {
+      if (lockIsAcquired) {
+        this.userSessionLockService.release(userSessionId, lockOwnerToken);
+      }
+    }
+  }
+
+  /**
+   * Выходит из системы, не дожидаясь лока сессии.
+   *
+   * <p>Для выхода по запросу провайдера (back-channel logout): провайдер синхронно ждёт ответа, и
+   * ожидание лока, пока идёт обновление токенов, задержало бы выход на провайдере.<br>
+   * Без лока выход остаётся корректным: идущее параллельно обновление, не найдя сессию, само
+   * отзовёт полученные новые токены. Если обновление записало их между чтением и удалением сессии,
+   * они не отзываются, но провайдер и так завершает эту OIDC сессию.
+   *
+   * @param userSessionId ID сессии пользователя.
+   */
+  public void logoutWithoutWaitingForLock(String userSessionId) {
+    this.logoutWithoutLock(userSessionId);
+  }
+
+  // endregion
+  // region Private
+
+  /**
+   * Выходит из системы без лока.
+   *
+   * <p>Ошибки удаления связки с OIDC сессией и отзыва токенов логируются и не мешают остальным
+   * шагам.<br>
+   * Если OIDC сессия связана с другой сессией пользователя, значит, эту сессию заменила новая
+   * сессия той же OIDC сессии (запрос со старой кукой): её токены не отзываются, потому что они
+   * выданы той же сессии клиента на провайдере, что и токены новой сессии, и их отзыв завершил бы и
+   * её. Если связку прочитать не удалось, токены отзываются, как обычно.
+   *
+   * @param userSessionId ID сессии пользователя.
+   */
+  private void logoutWithoutLock(String userSessionId) {
+    Optional<UserSession> userSessionOpt = this.userSessionService.get(userSessionId);
+
+    if (userSessionOpt.isEmpty()) {
+      return;
+    }
+
+    UserSession userSession = userSessionOpt.get();
+    String oidcSessionId = userSession.getOidcProviderSessionId();
+    this.userSessionService.delete(userSessionId);
+    boolean userSessionIsReplaced = false;
+
+    try {
+      userSessionIsReplaced =
+          this.oidcSessionUserSessionService
+              .getUserSessionId(oidcSessionId)
+              .filter((String boundUserSessionId) -> !boundUserSessionId.equals(userSessionId))
+              .isPresent();
+
+      if (!userSessionIsReplaced) {
+        this.oidcSessionUserSessionService.deleteIfBound(oidcSessionId, userSessionId);
+      }
+    } catch (Exception e) {
+      LOGGER.error("Failed to delete OIDC session binding", e);
+    }
+
+    if (userSessionIsReplaced) {
+      LOGGER.info("Logged out user session replaced by another one, keeping its tokens");
+      return;
+    }
+
+    this.oidcProviderClient.revokeTokensQuietly(
+        userSession.getRefreshToken(), userSession.getAccessToken());
+  }
+
+  // endregion
+}

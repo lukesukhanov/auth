@@ -1,0 +1,3 @@
+<included>
+  <property name="root.log.level" value="INFO"/>
+</included>

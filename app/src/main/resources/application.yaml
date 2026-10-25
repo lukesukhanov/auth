@@ -1,0 +1,105 @@
+# Настройки сервера.
+server:
+  # Порт.
+  port: ${SERVER_PORT}
+
+  # Настройки tomcat.
+  tomcat:
+    # Максимальное время ожидания получения строки запроса и хедеров.
+    connection-timeout: 20s
+
+# Настройки spring.
+spring:
+  # Обработка запросов в виртуальных потоках: ожидание лока сессии пользователя (Thread.sleep) не
+  # занимает потоки платформы.
+  threads.virtual.enabled: true
+
+  # Настройки HTTP-клиентов.
+  http.clients:
+    # Таймаут установки соединения.
+    connect-timeout: 2s
+
+    # Таймаут ожидания ответа.
+    read-timeout: 5s
+
+# Кастомные настройки проекта.
+ru.lukesv:
+  # Настройки OIDC.
+  oidc:
+    # Базовый URL провайдера OIDC в формате https://<host>:<port>.
+    provider-base-url: ${OIDC_PROVIDER_BASE_URL}
+
+    # Эндпойнт провайдера OIDC для аутентификации пользователя.
+    provider-authorization-endpoint: ${OIDC_PROVIDER_AUTHORIZATION_ENDPOINT}
+
+    # Эндпойнт провайдера OIDC для получения токенов.
+    provider-token-endpoint: ${OIDC_PROVIDER_TOKEN_ENDPOINT}
+
+    # Эндпойнт провайдера OIDC с набором публичных ключей для проверки подписи токенов.
+    provider-jwks-endpoint: ${OIDC_PROVIDER_JWKS_ENDPOINT}
+
+    # Эндпойнт провайдера OIDC для отзыва токенов.
+    provider-revoke-token-endpoint: ${OIDC_PROVIDER_REVOKE_TOKEN_ENDPOINT}
+
+    # Провайдер в качестве издателя токенов.
+    provider-issuer: ${OIDC_PROVIDER_ISSUER}
+
+    # ID клиента OIDC.
+    client-id: ${OIDC_CLIENT_ID}
+
+    # Секрет клиента OIDC.
+    client-secret: ${OIDC_CLIENT_SECRET}
+
+    # URL клиента OIDC для редиректа пользователя после его аутентификации на провайдере OIDC.
+    client-redirect-url: ${OIDC_CLIENT_REDIRECT_URL}
+
+    # Список допустимых базовых URL для редиректа пользователя после завершения процесса OIDC.
+    # Базовые URL должны быть заданы в нижнем регистре в формате https://<host>:<port>.
+    allowed-base-urls-for-user-redirect: ${ALLOWED_BASE_URLS_FOR_USER_REDIRECT}
+
+    # URL для редиректа пользователя после неудачного колбека, если процесс OIDC с исходным URL для
+    # редиректа не найден. Должен использовать схему https.
+    default-user-redirect-url: ${DEFAULT_USER_REDIRECT_URL}
+
+    # Время жизни процесса входа через OIDC.
+    login-process-ttl: 5m
+
+    # Время жизни сессии пользователя.
+    user-session-ttl: 7d
+
+    # Максимальное время жизни сессии пользователя.
+    # Время жизни сессии продлевается при каждом обновлении токенов, но не дольше этого лимита.
+    user-session-max-lifetime: 30d
+
+    # Время до истечения access токена или ID токена, после которого можно обновлять сессию.
+    reserved-time-for-session-refresh: 30s
+
+    # Время жизни лока для обновления сессии пользователя.
+    # Должно быть больше, чем лок может держаться: обновление токенов (connect-timeout + read-timeout
+    # HTTP-клиента, плюс загрузка JWKS) и отзыв двух токенов, если сессию закрыли во время обновления.
+    user-session-lock-ttl: 30s
+
+    # Максимальное время ожидания взятия лока для обновления сессии пользователя.
+    # Должно быть больше времени обновления токенов (connect-timeout + read-timeout HTTP-клиента,
+    # плюс загрузка JWKS), чтобы ожидающий запрос дождался обычного обновления, а не получил 503.
+    user-session-lock-acquire-timeout: 10s
+
+    # Интервал между повторными попытками взятия лока для обновления сессии пользователя.
+    user-session-lock-retry-delay: 100ms
+
+  # Настройки redis.
+  redis:
+    # Хост.
+    host: ${REDIS_HOST}
+
+    # Порт.
+    port: ${REDIS_PORT}
+
+    # Номер БД.
+    database: ${REDIS_DB_INDEX}
+
+    # Логин.
+    user: ${REDIS_LOGIN}
+
+    # Пароль.
+    password: ${REDIS_PASSWORD}

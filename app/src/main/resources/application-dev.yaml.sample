@@ -1,0 +1,61 @@
+# Настройки сервера.
+server:
+  # Порт.
+  port: <index>0002
+
+# Кастомные настройки проекта.
+ru.lukesv:
+  # Настройки OIDC.
+  oidc:
+    # Базовый URL провайдера OIDC в формате https://<host>:<port>.
+    provider-base-url: http://127.0.0.1:<index>8080
+
+    # Эндпойнт провайдера OIDC для аутентификации пользователя.
+    provider-authorization-endpoint: /realms/<realm>/protocol/openid-connect/auth
+
+    # Эндпойнт провайдера OIDC для получения токенов.
+    provider-token-endpoint: /realms/<realm>/protocol/openid-connect/token
+
+    # Эндпойнт провайдера OIDC с набором публичных ключей для проверки подписи токенов.
+    provider-jwks-endpoint: /realms/<realm>/protocol/openid-connect/certs
+
+    # Эндпойнт провайдера OIDC для отзыва токенов.
+    provider-revoke-token-endpoint: /realms/<realm>/protocol/openid-connect/revoke
+
+    # Провайдер в качестве издателя токенов.
+    provider-issuer: ${ru.lukesv.oidc.provider-base-url}/realms/<realm>
+
+    # ID клиента OIDC.
+    client-id: login
+
+    # Секрет клиента OIDC.
+    client-secret: 12345678
+
+    # URL клиента OIDC для редиректа пользователя после его аутентификации на провайдере OIDC.
+    client-redirect-url: https://<site>:<index>443/api/v1/oidc/callback
+
+    # Список допустимых базовых URL для редиректа пользователя после завершения процесса OIDC.
+    # Базовые URL должны быть заданы в нижнем регистре в формате https://<host>:<port>.
+    allowed-base-urls-for-user-redirect:
+      - https://<site>:<index>443
+
+    # URL для редиректа пользователя после неудачного колбека, если процесс OIDC с исходным URL для
+    # редиректа не найден. Должен использовать схему https.
+    default-user-redirect-url: https://<site>:<index>443/
+
+  # Настройки redis.
+  redis:
+    # Хост.
+    host: 127.0.0.1
+
+    # Порт.
+    port: <index>6379
+
+    # Номер БД.
+    database: 0
+
+    # Логин.
+    user: test
+
+    # Пароль.
+    password: 12345678
