@@ -294,7 +294,7 @@ class OidcController {
    * @return Тело ответа.
    */
   @PostMapping(
-      path = "/api/v1/oidc/backchannel-logout",
+      path = "/api/v1/oidc/backchannelLogout",
       consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
   ResponseEntity<?> backchannelLogout(
       @RequestParam(OidcConstants.LOGOUT_TOKEN) String logoutToken) {
