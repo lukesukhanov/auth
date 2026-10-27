@@ -41,7 +41,7 @@ ru.lukesv:
 
     # URL для редиректа пользователя после неудачного колбека, если процесс OIDC с исходным URL для
     # редиректа не найден. Должен использовать схему https.
-    default-user-redirect-url: https://<site>:<index>443/
+    default-user-redirect-url: https://<site>:<index>443/login
 
   # Настройки redis.
   redis:
