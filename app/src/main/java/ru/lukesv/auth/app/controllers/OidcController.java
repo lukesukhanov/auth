@@ -1,7 +1,6 @@
 package ru.lukesv.auth.app.controllers;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -21,9 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.WebUtils;
 import ru.lukesv.auth.app.constants.OidcConstants;
 import ru.lukesv.auth.app.dtos.response.OidcLoginResponseDTO;
+import ru.lukesv.auth.app.dtos.results.CreateOidcProcessResultDTO;
 import ru.lukesv.auth.app.dtos.results.OidcActualizeSessionResultDTO;
 import ru.lukesv.auth.app.dtos.results.OidcCallbackResultDTO;
-import ru.lukesv.auth.app.dtos.results.OidcLoginResultDTO;
 import ru.lukesv.auth.app.managers.OidcBackchannelLogoutManager;
 import ru.lukesv.auth.app.managers.OidcCallbackManager;
 import ru.lukesv.auth.app.managers.OidcGetSessionManager;
@@ -93,67 +92,33 @@ class OidcController {
   // region API
 
   /**
-   * Создаёт новый процесс OIDC или обновляет существующую сессию пользователя.
+   * Создаёт новый процесс OIDC.
    *
-   * @param userSessionId ID сессии пользователя.
+   * <p>Существующую сессию пользователя не проверяет: проверка сессии — задача {@code GET
+   * /session}, а куку сессии этот запрос не трогает.
+   *
    * @param redirectUrl URL для редиректа пользователя после завершения процесса OIDC.
    * @return Тело ответа.
    */
   @PostMapping("/api/v1/oidc/login")
-  ResponseEntity<?> login(
-      @CookieValue(name = CookieNames.USER_SESSION_ID, required = false)
-          @Nullable String userSessionId,
-      @RequestParam String redirectUrl) {
+  ResponseEntity<?> login(@RequestParam String redirectUrl) {
     OidcLoginRequestValidator.Result validationResult =
         this.oidcLoginRequestValidator.validate(redirectUrl);
-    OidcLoginResultDTO oidcLoginResult =
-        this.oidcLoginManager.login(userSessionId, validationResult.getRedirectUrl());
-    if (oidcLoginResult.sessionRefreshIsUnavailable()) {
-      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-          .header(HttpHeaders.RETRY_AFTER, SESSION_REFRESH_RETRY_AFTER_SECONDS)
-          .build();
-    }
-
-    OidcLoginResponseDTO responseBody = OidcLoginResponseDTO.of(oidcLoginResult);
-
-    if (!oidcLoginResult.oidcProcessIsCreated()) {
-      ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.ok();
-
-      if (oidcLoginResult.sessionIsRefreshed()) {
-        ResponseCookie sessionCookie =
-            ResponseCookie.from(CookieNames.USER_SESSION_ID, userSessionId)
-                .path("/api")
-                .secure(true)
-                .sameSite(Cookie.SameSite.STRICT.attributeValue())
-                .httpOnly(true)
-                .maxAge(this.oidcProperties.getUserSessionTtl())
-                .build();
-        responseBuilder = responseBuilder.header(HttpHeaders.SET_COOKIE, sessionCookie.toString());
-      }
-
-      return responseBuilder.body(responseBody);
-    }
-
-    ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.ok();
-
-    if (oidcLoginResult.oidcProcessIsCreated()) {
-      ResponseCookie oidcProcessIdCookie =
-          ResponseCookie.from(
-                  getOidcProcessCookieName(
-                      Objects.requireNonNull(
-                          oidcLoginResult.getOidcProcessState(), "oidcProcessState")),
-                  oidcLoginResult.getOidcProcessId())
-              .path("/api/v1/oidc/callback")
-              .secure(true)
-              .sameSite(Cookie.SameSite.LAX.attributeValue())
-              .httpOnly(true)
-              .maxAge(this.oidcProperties.getLoginProcessTtl())
-              .build();
-      responseBuilder =
-          responseBuilder.header(HttpHeaders.SET_COOKIE, oidcProcessIdCookie.toString());
-    }
-
-    return responseBuilder.body(responseBody);
+    CreateOidcProcessResultDTO createOidcProcessResult =
+        this.oidcLoginManager.login(validationResult.getRedirectUrl());
+    ResponseCookie oidcProcessIdCookie =
+        ResponseCookie.from(
+                getOidcProcessCookieName(createOidcProcessResult.getState()),
+                createOidcProcessResult.getOidcProcessId())
+            .path("/api/v1/oidc/callback")
+            .secure(true)
+            .sameSite(Cookie.SameSite.LAX.attributeValue())
+            .httpOnly(true)
+            .maxAge(this.oidcProperties.getLoginProcessTtl())
+            .build();
+    return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE, oidcProcessIdCookie.toString())
+        .body(OidcLoginResponseDTO.of(createOidcProcessResult));
   }
 
   /**

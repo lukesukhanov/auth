@@ -67,10 +67,8 @@ public class OidcActualizeSessionManager {
     }
 
     UserSession userSession = userSessionOpt.get();
-    Instant nextRefreshSessionDate = this.getNextRefreshSessionDate(userSession);
-    boolean needToRefreshSession = nextRefreshSessionDate.isBefore(Instant.now());
 
-    if (!needToRefreshSession && !this.isExpired(userSession)) {
+    if (!this.needsRefresh(userSession) && !this.isExpired(userSession)) {
       return OidcActualizeSessionResultDTO.forNotRefreshedSession();
     }
 
@@ -115,9 +113,8 @@ public class OidcActualizeSessionManager {
     }
 
     UserSession userSession = userSessionOpt.get();
-    Instant nextRefreshSessionDate = this.getNextRefreshSessionDate(userSession);
 
-    if (nextRefreshSessionDate.isBefore(Instant.now()) || this.isExpired(userSession)) {
+    if (this.needsRefresh(userSession) || this.isExpired(userSession)) {
       LOGGER.warn("Failed to acquire user session lock to refresh session");
       return OidcActualizeSessionResultDTO.forUnavailableRefresh();
     }
@@ -145,10 +142,7 @@ public class OidcActualizeSessionManager {
       return this.closeExpiredUserSession(userSessionId, userSession);
     }
 
-    Instant nextRefreshSessionDate = this.getNextRefreshSessionDate(userSession);
-    boolean needToRefreshSession = nextRefreshSessionDate.isBefore(Instant.now());
-
-    if (!needToRefreshSession) {
+    if (!this.needsRefresh(userSession)) {
       return OidcActualizeSessionResultDTO.forNotRefreshedSession();
     }
 
@@ -227,9 +221,7 @@ public class OidcActualizeSessionManager {
       return this.closeReplacedUserSession(userSessionId);
     }
 
-    Instant nextDateForTokensRefreshing = this.getNextRefreshSessionDate(refreshedUserSession);
-
-    if (!nextDateForTokensRefreshing.isAfter(Instant.now())) {
+    if (this.needsRefresh(refreshedUserSession)) {
       LOGGER.warn(
           "Refreshed tokens expire within reserved time for session refresh ({}), "
               + "so session will be refreshed on every request",
@@ -311,16 +303,19 @@ public class OidcActualizeSessionManager {
   }
 
   /**
-   * Получает дату, когда нужно обновить сессию.
+   * Проверяет, нужно ли обновить сессию пользователя: истекает ли её access токен или ID токен в
+   * пределах времени, зарезервированного на обновление.
    *
    * @param userSession Сессия пользователя.
-   * @return Дата, когда нужно обновить сессию.
+   * @return Нужно ли обновить сессию?
    */
-  private Instant getNextRefreshSessionDate(UserSession userSession) {
+  private boolean needsRefresh(UserSession userSession) {
     Instant minTokenExpiresDate =
         ObjectUtils.min(
             userSession.getAccessTokenExpiresDate(), userSession.getIdTokenExpiresDate());
-    return minTokenExpiresDate.minus(this.oidcProperties.getReservedTimeForSessionRefresh());
+    return minTokenExpiresDate
+        .minus(this.oidcProperties.getReservedTimeForSessionRefresh())
+        .isBefore(Instant.now());
   }
 
   // endregion

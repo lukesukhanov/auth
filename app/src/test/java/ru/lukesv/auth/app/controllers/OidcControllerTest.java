@@ -218,7 +218,7 @@ class OidcControllerTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     Map<String, Object> body = readJson(response);
-    assertThat(body).containsEntry("status", "OIDC_PROCESS_CREATED");
+    assertThat(body).containsOnlyKeys("redirectUrlToOidcProvider");
     String authorizationUrl = (String) body.get("redirectUrlToOidcProvider");
     assertThat(authorizationUrl)
         .startsWith(OIDC_PROVIDER.getBaseUrl() + FakeOidcProvider.AUTHORIZATION_ENDPOINT + "?");
@@ -254,24 +254,8 @@ class OidcControllerTest {
   }
 
   @Test
-  @DisplayName("POST /login с действующей сессией продолжает её без создания процесса OIDC")
-  void login_activeSession_continuesSessionWithoutRefresh() throws Exception {
-    String userSessionId = this.logIn();
-
-    HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, userSessionId);
-
-    assertThat(response.statusCode()).isEqualTo(200);
-    Map<String, Object> body = readJson(response);
-    assertThat(body)
-        .containsEntry("status", "SESSION_CONTINUES_WITHOUT_REFRESH")
-        .containsEntry("redirectUrlToOidcProvider", null);
-    assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
-    assertThat(this.redisClient.hlen(RedisKeys.OIDC_PROCESS_KEY)).isZero();
-  }
-
-  @Test
-  @DisplayName("POST /login с истекающей сессией обновляет её и переотправляет куку сессии")
-  void login_expiringSession_refreshesSession() throws Exception {
+  @DisplayName("POST /login с действующей сессией создаёт процесс OIDC, не трогая сессию и её куку")
+  void login_activeSession_createsOidcProcessWithoutTouchingSession() throws Exception {
     OIDC_PROVIDER.setTokenTtl(EXPIRING_TOKEN_TTL);
     String userSessionId = this.logIn();
     OIDC_PROVIDER.setTokenTtl(TOKEN_TTL);
@@ -279,67 +263,11 @@ class OidcControllerTest {
     HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, userSessionId);
 
     assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(readJson(response)).containsEntry("status", "SESSION_CONTINUES_AFTER_REFRESH");
-    assertThat(setCookie(response, CookieNames.USER_SESSION_ID))
-        .hasValueSatisfying(
-            (String cookie) -> assertThat(cookieValue(cookie)).isEqualTo(userSessionId));
-    assertThat(OIDC_PROVIDER.getTokenRequests("refresh_token")).hasSize(1);
-  }
-
-  @Test
-  @DisplayName("POST /login с закрытой сессией создаёт процесс OIDC, не трогая куку сессии")
-  void login_closedSession_createsOidcProcessWithoutTouchingSessionCookie() throws Exception {
-    HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, "unknown_session_id");
-
-    assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(readJson(response)).containsEntry("status", "OIDC_PROCESS_CREATED");
-    assertThat(setCookie(response, CookieNames.USER_SESSION_ID)).isEmpty();
+    assertThat(readJson(response)).containsOnlyKeys("redirectUrlToOidcProvider");
     assertThat(oidcProcessSetCookie(response)).isPresent();
-  }
-
-  @Test
-  @DisplayName("POST /login с заменённой сессией создаёт процесс OIDC, не трогая куку сессии")
-  void login_replacedSession_createsOidcProcessWithoutDeletingSessionCookie() throws Exception {
-    OIDC_PROVIDER.setTokenTtl(EXPIRING_TOKEN_TTL);
-    String userSessionId = this.logIn();
-    String sid = OIDC_PROVIDER.getLastIssuedTokens().sid();
-    this.redisClient.hset(RedisKeys.OIDC_SESSION_USER_SESSION_KEY, sid, "newer_user_session_id");
-
-    HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, userSessionId);
-
-    assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(readJson(response)).containsEntry("status", "OIDC_PROCESS_CREATED");
     assertThat(setCookie(response, CookieNames.USER_SESSION_ID)).isEmpty();
-    assertThat(oidcProcessSetCookie(response)).isPresent();
-    assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isFalse();
-  }
-
-  @Test
-  @DisplayName(
-      "POST /login с сессией старше максимального времени жизни закрывает её и создаёт процесс")
-  void login_sessionPastMaxLifetime_closesSessionAndCreatesOidcProcess() throws Exception {
-    String userSessionId = this.logIn();
-    this.setCreatedDate(userSessionId, Instant.now().minus(Duration.ofDays(31)));
-
-    HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, userSessionId);
-
-    assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(readJson(response)).containsEntry("status", "OIDC_PROCESS_CREATED");
-    assertThat(setCookie(response, CookieNames.USER_SESSION_ID)).isEmpty();
-    assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isFalse();
-  }
-
-  @Test
-  @DisplayName("POST /login с нечитаемой сессией создаёт процесс OIDC, не трогая куку сессии")
-  void login_unreadableSession_createsOidcProcess() throws Exception {
-    this.redisClient.hset(RedisKeys.USER_SESSION_KEY, "user_session_id", UNREADABLE_USER_SESSION);
-
-    HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, "user_session_id");
-
-    assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(readJson(response)).containsEntry("status", "OIDC_PROCESS_CREATED");
-    assertThat(setCookie(response, CookieNames.USER_SESSION_ID)).isEmpty();
-    assertThat(oidcProcessSetCookie(response)).isPresent();
+    assertThat(OIDC_PROVIDER.getTokenRequests("refresh_token")).isEmpty();
+    assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isTrue();
   }
 
   // endregion
@@ -1160,23 +1088,6 @@ class OidcControllerTest {
     assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isTrue();
     assertThat(this.redisClient.get(RedisKeys.USER_SESSION_LOCK_KEY_PREFIX + userSessionId))
         .isEqualTo("other_lock_owner");
-  }
-
-  @Test
-  @DisplayName("POST /login при чужом локе дольше таймаута возвращает 503, не создавая процесс")
-  void login_refreshLockHeldByOther_returns503WithoutOidcProcess() throws Exception {
-    OIDC_PROVIDER.setTokenTtl(EXPIRING_TOKEN_TTL);
-    String userSessionId = this.logIn();
-    this.redisClient.set(
-        RedisKeys.USER_SESSION_LOCK_KEY_PREFIX + userSessionId, "other_lock_owner");
-
-    HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, userSessionId);
-
-    assertThat(response.statusCode()).isEqualTo(503);
-    assertThat(response.headers().firstValue("Retry-After")).hasValue("1");
-    assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
-    assertThat(this.redisClient.hlen(RedisKeys.OIDC_PROCESS_KEY)).isZero();
-    assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isTrue();
   }
 
   @Test

@@ -4,32 +4,24 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
-import ru.lukesv.auth.app.dtos.results.OidcLoginResultDTO;
-import ru.lukesv.auth.app.enums.OidcLoginStatus;
+import ru.lukesv.auth.app.dtos.results.CreateOidcProcessResultDTO;
 
-/**
- * Тело ответа для создания нового процесса OIDC или обновления существующей сессии пользователя.
- */
+/** Тело ответа для создания нового процесса OIDC. */
 @RequiredArgsConstructor
 @Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class OidcLoginResponseDTO {
   // region Fields
 
-  /** Статус процесса логина через OIDC. */
-  private final OidcLoginStatus status;
-
   /** URL для редиректа пользователя на OIDC провайдера для аутентификации. */
-  private final @Nullable String redirectUrlToOidcProvider;
+  private final String redirectUrlToOidcProvider;
 
   // endregion
   // region Factories
 
-  public static OidcLoginResponseDTO of(OidcLoginResultDTO oidcLoginResult) {
+  public static OidcLoginResponseDTO of(CreateOidcProcessResultDTO createOidcProcessResult) {
     return OidcLoginResponseDTO.builder()
-        .status(oidcLoginResult.getStatus())
-        .redirectUrlToOidcProvider(oidcLoginResult.getRedirectToOidcProviderUrl())
+        .redirectUrlToOidcProvider(createOidcProcessResult.getRedirectToOidcProviderUrl())
         .build();
   }
 

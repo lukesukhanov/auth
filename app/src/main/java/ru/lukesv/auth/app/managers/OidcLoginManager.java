@@ -2,13 +2,10 @@ package ru.lukesv.auth.app.managers;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 import ru.lukesv.auth.app.constants.OidcConstants;
 import ru.lukesv.auth.app.dtos.results.CreateOidcProcessResultDTO;
-import ru.lukesv.auth.app.dtos.results.OidcActualizeSessionResultDTO;
-import ru.lukesv.auth.app.dtos.results.OidcLoginResultDTO;
 import ru.lukesv.auth.app.models.redis.OidcProcess;
 import ru.lukesv.auth.app.properties.OidcProperties;
 import ru.lukesv.auth.app.services.OidcProcessService;
@@ -21,8 +18,6 @@ import ru.lukesv.shared.utils.SecretUtils;
 public class OidcLoginManager {
   // region Dependencies
 
-  private final OidcActualizeSessionManager oidcActualizeSessionManager;
-
   private final OidcProcessService oidcProcessService;
 
   private final OidcProperties oidcProperties;
@@ -31,42 +26,21 @@ public class OidcLoginManager {
   // region Public
 
   /**
-   * Создаёт новый процесс OIDC или обновляет существующую сессию пользователя.
-   *
-   * @param userSessionId ID сессии пользователя.
-   * @param redirectUrl URL для редиректа пользователя после завершения процесса OIDC.
-   * @return Состояние логина через OIDC.
-   */
-  public OidcLoginResultDTO login(@Nullable String userSessionId, String redirectUrl) {
-    if (userSessionId != null) {
-      OidcActualizeSessionResultDTO oidcActualizeSessionResult =
-          this.oidcActualizeSessionManager.actualizeUserSession(userSessionId);
-
-      if (oidcActualizeSessionResult.sessionExists()) {
-        return OidcLoginResultDTO.of(oidcActualizeSessionResult);
-      }
-    }
-
-    CreateOidcProcessResultDTO createOidcProcessResult = this.createOidcProcess(redirectUrl);
-    return OidcLoginResultDTO.forOidcProcessCreated(createOidcProcessResult);
-  }
-
-  // endregion
-  // region Private
-
-  /**
    * Создаёт новый процесс OIDC.
    *
    * @param redirectUrl URL для редиректа пользователя после завершения процесса OIDC.
    * @return Результат создания процесса OIDC.
    */
-  private CreateOidcProcessResultDTO createOidcProcess(String redirectUrl) {
+  public CreateOidcProcessResultDTO login(String redirectUrl) {
     String state = SecretUtils.createSecret();
     OidcProcess oidcProcess = OidcProcess.of(redirectUrl);
     this.oidcProcessService.create(state, oidcProcess);
     String redirectToOidcProviderUrl = this.prepareRedirectToOidcProviderUrl(state, oidcProcess);
     return CreateOidcProcessResultDTO.of(state, oidcProcess.getId(), redirectToOidcProviderUrl);
   }
+
+  // endregion
+  // region Private
 
   /**
    * Подготавливает URL для редиректа пользователя на OIDC провайдера для аутентификации.
