@@ -70,6 +70,12 @@ class OidcControllerTest {
 
   private static final String DEFAULT_USER_REDIRECT_URL = "https://app.test/";
 
+  private static final String SEC_FETCH_SITE = "Sec-Fetch-Site";
+
+  private static final String LOGIN_PATH =
+      "/api/v1/oidc/login?redirectUrl="
+          + URLEncoder.encode(USER_REDIRECT_URL, StandardCharsets.UTF_8);
+
   /** Обычное время жизни токенов, которые выдаёт провайдер. */
   private static final Duration TOKEN_TTL = Duration.ofMinutes(5);
 
@@ -1546,6 +1552,74 @@ class OidcControllerTest {
     HttpResponse<String> response = this.postBackchannelLogout(null);
 
     assertThat(response.statusCode()).isEqualTo(400);
+  }
+
+  // endregion
+  // region Sec-Fetch-Site
+
+  @ParameterizedTest
+  @ValueSource(strings = {"same-site", "cross-site"})
+  @DisplayName("POST /login с другого origin возвращает 403, не создавая процесс OIDC")
+  void login_crossOriginRequest_returns403WithoutOidcProcess(String secFetchSite) throws Exception {
+    HttpResponse<String> response =
+        this.send(
+            this.request(LOGIN_PATH, null, true)
+                .header(SEC_FETCH_SITE, secFetchSite)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build());
+
+    assertThat(response.statusCode()).isEqualTo(403);
+    assertThat(readJson(response)).containsEntry("errorCode", "001.0013");
+    assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
+    assertThat(this.redisClient.hlen(RedisKeys.OIDC_PROCESS_KEY)).isZero();
+  }
+
+  @Test
+  @DisplayName("POST /login с того же origin создаёт процесс OIDC")
+  void login_sameOriginRequest_createsOidcProcess() throws Exception {
+    HttpResponse<String> response =
+        this.send(
+            this.request(LOGIN_PATH, null, true)
+                .header(SEC_FETCH_SITE, "same-origin")
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build());
+
+    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(oidcProcessSetCookie(response)).isPresent();
+  }
+
+  @Test
+  @DisplayName("POST /logout с другого origin возвращает 403, не закрывая сессию")
+  void logout_crossOriginRequest_returns403WithoutClosingSession() throws Exception {
+    String userSessionId = this.logIn();
+
+    HttpResponse<String> response =
+        this.send(
+            this.request("/api/v1/oidc/logout", CookieNames.USER_SESSION_ID, userSessionId, true)
+                .header(SEC_FETCH_SITE, "same-site")
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build());
+
+    assertThat(response.statusCode()).isEqualTo(403);
+    assertThat(readJson(response)).containsEntry("errorCode", "001.0013");
+    assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
+    assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isTrue();
+    assertThat(OIDC_PROVIDER.getRevokeRequests()).isEmpty();
+  }
+
+  @Test
+  @DisplayName("GET /session не проверяет Sec-Fetch-Site, так как метод безопасный")
+  void getSession_crossOriginRequest_isNotRejected() throws Exception {
+    String userSessionId = this.logIn();
+
+    HttpResponse<String> response =
+        this.send(
+            this.request("/api/v1/oidc/session", CookieNames.USER_SESSION_ID, userSessionId, true)
+                .header(SEC_FETCH_SITE, "cross-site")
+                .GET()
+                .build());
+
+    assertThat(response.statusCode()).isEqualTo(204);
   }
 
   // endregion
