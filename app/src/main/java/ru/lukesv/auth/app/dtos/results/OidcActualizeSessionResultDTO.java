@@ -1,12 +1,10 @@
 package ru.lukesv.auth.app.dtos.results;
 
-import java.time.Instant;
 import java.util.EnumSet;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 
 /** Результат актуализации сессии пользователя. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -17,9 +15,6 @@ public final class OidcActualizeSessionResultDTO {
 
   /** Статус сессии пользователя. */
   private final Status status;
-
-  /** Дата, когда нужно обновить сессию. */
-  private final @Nullable Instant nextRefreshSessionDate;
 
   // endregion
   // region Factories
@@ -34,18 +29,15 @@ public final class OidcActualizeSessionResultDTO {
         .build();
   }
 
-  public static OidcActualizeSessionResultDTO forNotRefreshedSession(
-      Instant nextRefreshSessionDate) {
+  public static OidcActualizeSessionResultDTO forNotRefreshedSession() {
     return OidcActualizeSessionResultDTO.builder()
         .status(Status.SESSION_CONTINUES_WITHOUT_REFRESH)
-        .nextRefreshSessionDate(nextRefreshSessionDate)
         .build();
   }
 
-  public static OidcActualizeSessionResultDTO forRefreshedSession(Instant nextRefreshSessionDate) {
+  public static OidcActualizeSessionResultDTO forRefreshedSession() {
     return OidcActualizeSessionResultDTO.builder()
         .status(Status.SESSION_CONTINUES_AFTER_REFRESH)
-        .nextRefreshSessionDate(nextRefreshSessionDate)
         .build();
   }
 

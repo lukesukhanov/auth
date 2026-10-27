@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.WebUtils;
 import ru.lukesv.auth.app.constants.OidcConstants;
-import ru.lukesv.auth.app.dtos.response.GetSessionStateResponseDTO;
 import ru.lukesv.auth.app.dtos.response.OidcLoginResponseDTO;
 import ru.lukesv.auth.app.dtos.results.OidcActualizeSessionResultDTO;
 import ru.lukesv.auth.app.dtos.results.OidcCallbackResultDTO;
@@ -214,10 +213,10 @@ class OidcController {
   }
 
   /**
-   * Получает текущую сессию пользователя, при необходимости её обновляя.
+   * Проверяет, что текущая сессия пользователя существует, при необходимости её обновляя.
    *
    * @param userSessionId ID сессии пользователя.
-   * @return Тело ответа.
+   * @return Ответ без тела: 204, если сессия существует, иначе 404.
    */
   @GetMapping("/api/v1/oidc/session")
   ResponseEntity<?> getSession(
@@ -233,7 +232,7 @@ class OidcController {
     }
 
     if (oidcActualizeSessionResult.sessionExists()) {
-      ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.ok();
+      ResponseEntity.HeadersBuilder<?> responseBuilder = ResponseEntity.noContent();
 
       if (oidcActualizeSessionResult.sessionIsRefreshed()) {
         ResponseCookie sessionCookie =
@@ -247,12 +246,7 @@ class OidcController {
         responseBuilder = responseBuilder.header(HttpHeaders.SET_COOKIE, sessionCookie.toString());
       }
 
-      GetSessionStateResponseDTO responseBody =
-          GetSessionStateResponseDTO.of(
-              Objects.requireNonNull(
-                  oidcActualizeSessionResult.getNextRefreshSessionDate(),
-                  "nextRefreshSessionDate"));
-      return responseBuilder.body(responseBody);
+      return responseBuilder.build();
     }
 
     return ResponseEntity.notFound().build();
@@ -294,7 +288,7 @@ class OidcController {
    * @return Тело ответа.
    */
   @PostMapping(
-      path = "/api/v1/oidc/backchannelLogout",
+      path = "/api/v1/oidc/backchannel-logout",
       consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
   ResponseEntity<?> backchannelLogout(
       @RequestParam(OidcConstants.LOGOUT_TOKEN) String logoutToken) {

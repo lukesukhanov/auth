@@ -71,7 +71,7 @@ public class OidcActualizeSessionManager {
     boolean needToRefreshSession = nextRefreshSessionDate.isBefore(Instant.now());
 
     if (!needToRefreshSession && !this.isExpired(userSession)) {
-      return OidcActualizeSessionResultDTO.forNotRefreshedSession(nextRefreshSessionDate);
+      return OidcActualizeSessionResultDTO.forNotRefreshedSession();
     }
 
     return this.actualizeUserSessionWithLock(userSessionId);
@@ -122,7 +122,7 @@ public class OidcActualizeSessionManager {
       return OidcActualizeSessionResultDTO.forUnavailableRefresh();
     }
 
-    return OidcActualizeSessionResultDTO.forNotRefreshedSession(nextRefreshSessionDate);
+    return OidcActualizeSessionResultDTO.forNotRefreshedSession();
   }
 
   /**
@@ -149,7 +149,7 @@ public class OidcActualizeSessionManager {
     boolean needToRefreshSession = nextRefreshSessionDate.isBefore(Instant.now());
 
     if (!needToRefreshSession) {
-      return OidcActualizeSessionResultDTO.forNotRefreshedSession(nextRefreshSessionDate);
+      return OidcActualizeSessionResultDTO.forNotRefreshedSession();
     }
 
     return this.refreshUserSession(userSessionId, userSession);
@@ -236,7 +236,7 @@ public class OidcActualizeSessionManager {
           this.oidcProperties.getReservedTimeForSessionRefresh());
     }
 
-    return OidcActualizeSessionResultDTO.forRefreshedSession(nextDateForTokensRefreshing);
+    return OidcActualizeSessionResultDTO.forRefreshedSession();
   }
 
   /**

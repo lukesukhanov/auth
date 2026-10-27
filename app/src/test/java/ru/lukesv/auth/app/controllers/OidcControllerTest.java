@@ -265,7 +265,6 @@ class OidcControllerTest {
     assertThat(body)
         .containsEntry("status", "SESSION_CONTINUES_WITHOUT_REFRESH")
         .containsEntry("redirectUrlToOidcProvider", null);
-    assertThat(Instant.parse((String) body.get("nextRefreshSessionDate"))).isAfter(Instant.now());
     assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
     assertThat(this.redisClient.hlen(RedisKeys.OIDC_PROCESS_KEY)).isZero();
   }
@@ -801,7 +800,7 @@ class OidcControllerTest {
     assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isTrue();
     assertThat(OIDC_PROVIDER.getRevokeRequests()).isEmpty();
     assertThat(this.getSession(previousUserSessionId).statusCode()).isEqualTo(404);
-    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(200);
+    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(204);
   }
 
   @Test
@@ -830,7 +829,7 @@ class OidcControllerTest {
         .isFalse();
     assertThat(this.redisClient.hget(RedisKeys.OIDC_SESSION_USER_SESSION_KEY, OIDC_SESSION_ID))
         .isEqualTo(userSessionId);
-    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(200);
+    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(204);
   }
 
   @Test
@@ -847,7 +846,7 @@ class OidcControllerTest {
         .isFalse();
     assertThat(this.redisClient.hget(RedisKeys.OIDC_SESSION_USER_SESSION_KEY, OIDC_SESSION_ID))
         .isEqualTo(userSessionId);
-    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(200);
+    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(204);
   }
 
   @Test
@@ -926,19 +925,15 @@ class OidcControllerTest {
   }
 
   @Test
-  @DisplayName("GET /session со свежей сессией возвращает дату обновления без обновления токенов")
-  void getSession_freshSession_returnsNextRefreshDate() throws Exception {
+  @DisplayName("GET /session со свежей сессией возвращает 204 без обновления токенов")
+  void getSession_freshSession_returns204WithoutRefresh() throws Exception {
     String userSessionId = this.logIn();
     OIDC_PROVIDER.reset();
 
     HttpResponse<String> response = this.getSession(userSessionId);
 
-    assertThat(response.statusCode()).isEqualTo(200);
-    Instant nextRefreshSessionDate =
-        Instant.parse((String) readJson(response).get("nextRefreshSessionDate"));
-    assertThat(nextRefreshSessionDate)
-        .isBetween(
-            Instant.now().plus(Duration.ofMinutes(4)), Instant.now().plus(Duration.ofMinutes(5)));
+    assertThat(response.statusCode()).isEqualTo(204);
+    assertThat(response.body()).isEmpty();
     assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
     assertThat(OIDC_PROVIDER.getTokenRequests()).isEmpty();
   }
@@ -954,9 +949,8 @@ class OidcControllerTest {
 
     HttpResponse<String> response = this.getSession(userSessionId);
 
-    assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(Instant.parse((String) readJson(response).get("nextRefreshSessionDate")))
-        .isAfter(Instant.now().plus(Duration.ofMinutes(4)));
+    assertThat(response.statusCode()).isEqualTo(204);
+    assertThat(response.body()).isEmpty();
     assertThat(setCookie(response, CookieNames.USER_SESSION_ID))
         .hasValueSatisfying(
             (String cookie) ->
@@ -1026,7 +1020,7 @@ class OidcControllerTest {
 
     HttpResponse<String> response = this.getSession(userSessionId);
 
-    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.statusCode()).isEqualTo(204);
     assertThat(OIDC_PROVIDER.getTokenRequests("refresh_token")).hasSize(1);
     assertThat(output).contains(REFRESH_ON_EVERY_REQUEST_WARNING);
   }
@@ -1067,7 +1061,7 @@ class OidcControllerTest {
 
     HttpResponse<String> response = this.getSession(userSessionId);
 
-    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.statusCode()).isEqualTo(204);
     assertThat(setCookie(response, CookieNames.USER_SESSION_ID)).isPresent();
   }
 
@@ -1144,7 +1138,7 @@ class OidcControllerTest {
     assertThat(responses)
         .allSatisfy(
             (CompletableFuture<HttpResponse<String>> response) ->
-                assertThat(response.join().statusCode()).isEqualTo(200));
+                assertThat(response.join().statusCode()).isEqualTo(204));
     assertThat(OIDC_PROVIDER.getTokenRequests("refresh_token")).hasSize(1);
     assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isTrue();
   }
@@ -1210,7 +1204,7 @@ class OidcControllerTest {
 
     HttpResponse<String> response = this.getSession(userSessionId);
 
-    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.statusCode()).isEqualTo(204);
     assertThat(OIDC_PROVIDER.getRevokeRequests()).isEmpty();
   }
 
@@ -1224,7 +1218,7 @@ class OidcControllerTest {
 
     HttpResponse<String> response = this.getSession(userSessionId);
 
-    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.statusCode()).isEqualTo(204);
     assertThat(OIDC_PROVIDER.getTokenRequests("refresh_token")).hasSize(1);
     assertThat(this.readUserSession(userSessionId)).containsEntry("createdDate", createdDate);
   }
@@ -1267,7 +1261,7 @@ class OidcControllerTest {
     assertThat(OIDC_PROVIDER.getRevokeRequests()).isEmpty();
     assertThat(this.redisClient.hget(RedisKeys.OIDC_SESSION_USER_SESSION_KEY, OIDC_SESSION_ID))
         .isEqualTo(userSessionId);
-    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(200);
+    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(204);
   }
 
   @Test
@@ -1346,7 +1340,7 @@ class OidcControllerTest {
     assertThat(OIDC_PROVIDER.getRevokeRequests()).isEmpty();
     assertThat(this.redisClient.hget(RedisKeys.OIDC_SESSION_USER_SESSION_KEY, OIDC_SESSION_ID))
         .isEqualTo(userSessionId);
-    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(200);
+    assertThat(this.getSession(userSessionId).statusCode()).isEqualTo(204);
   }
 
   @Test
@@ -1424,7 +1418,7 @@ class OidcControllerTest {
     HttpResponse<String> logoutResponse = this.postLogout(userSessionId);
 
     FakeOidcProvider.IssuedTokens refreshedTokens = OIDC_PROVIDER.getLastIssuedTokens();
-    assertThat(sessionResponse.join().statusCode()).isEqualTo(200);
+    assertThat(sessionResponse.join().statusCode()).isEqualTo(204);
     assertThat(logoutResponse.statusCode()).isEqualTo(204);
     assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isFalse();
     assertThat(this.redisClient.hexists(RedisKeys.OIDC_SESSION_USER_SESSION_KEY, sid)).isFalse();

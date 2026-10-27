@@ -1,6 +1,5 @@
 package ru.lukesv.auth.app.dtos.results;
 
-import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -27,9 +26,6 @@ public final class OidcLoginResultDTO {
   /** URL для редиректа пользователя на OIDC провайдера для аутентификации. */
   private final @Nullable String redirectToOidcProviderUrl;
 
-  /** Дата, когда нужно обновить сессию. */
-  private final @Nullable Instant nextRefreshSessionDate;
-
   // endregion
   // region Factories
 
@@ -44,10 +40,7 @@ public final class OidcLoginResultDTO {
   }
 
   public static OidcLoginResultDTO of(OidcActualizeSessionResultDTO oidcActualizeSessionResult) {
-    return OidcLoginResultDTO.builder()
-        .status(toLoginStatus(oidcActualizeSessionResult))
-        .nextRefreshSessionDate(oidcActualizeSessionResult.getNextRefreshSessionDate())
-        .build();
+    return OidcLoginResultDTO.builder().status(toLoginStatus(oidcActualizeSessionResult)).build();
   }
 
   // endregion
