@@ -217,6 +217,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.postLogin(USER_REDIRECT_URL, null);
 
     assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     Map<String, Object> body = readJson(response);
     assertThat(body).containsOnlyKeys("redirectUrlToOidcProvider");
     String authorizationUrl = (String) body.get("redirectUrlToOidcProvider");
@@ -286,6 +287,7 @@ class OidcControllerTest {
             startedLogin.oidcProcessCookie());
 
     assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.body())
         .contains(
             "<meta http-equiv=\"refresh\" content=\"0; url=https://app.test/after-login?a=1&amp;b=2\"");
@@ -840,6 +842,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.getSession(null);
 
     assertThat(response.statusCode()).isEqualTo(404);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
   }
 
@@ -861,6 +864,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.getSession(userSessionId);
 
     assertThat(response.statusCode()).isEqualTo(204);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.body()).isEmpty();
     assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
     assertThat(OIDC_PROVIDER.getTokenRequests()).isEmpty();
@@ -878,6 +882,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.getSession(userSessionId);
 
     assertThat(response.statusCode()).isEqualTo(204);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.body()).isEmpty();
     assertThat(setCookie(response, CookieNames.USER_SESSION_ID))
         .hasValueSatisfying(
@@ -1082,6 +1087,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.getSession(userSessionId);
 
     assertThat(response.statusCode()).isEqualTo(503);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.headers().firstValue("Retry-After")).hasValue("1");
     assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
     assertThat(OIDC_PROVIDER.getTokenRequests("refresh_token")).isEmpty();
@@ -1217,6 +1223,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.postLogout(userSessionId);
 
     assertThat(response.statusCode()).isEqualTo(204);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(setCookie(response, CookieNames.USER_SESSION_ID))
         .hasValueSatisfying((String cookie) -> assertThat(cookie).contains("Max-Age=0"));
     assertThat(this.redisClient.hexists(RedisKeys.USER_SESSION_KEY, userSessionId)).isFalse();
@@ -1274,6 +1281,7 @@ class OidcControllerTest {
     HttpResponse<String> response = this.postLogout(null);
 
     assertThat(response.statusCode()).isEqualTo(204);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
     assertThat(OIDC_PROVIDER.getRevokeRequests()).isEmpty();
   }
@@ -1668,6 +1676,7 @@ class OidcControllerTest {
             + "loginError="
             + expectedLoginError;
     assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
     assertThat(response.body())
         .contains(
             "<meta http-equiv=\"refresh\" content=\"0; url=%s\""

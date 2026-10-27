@@ -117,6 +117,7 @@ class OidcController {
             .maxAge(this.oidcProperties.getLoginProcessTtl())
             .build();
     return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
         .header(HttpHeaders.SET_COOKIE, oidcProcessIdCookie.toString())
         .body(OidcLoginResponseDTO.of(createOidcProcessResult));
   }
@@ -146,7 +147,8 @@ class OidcController {
     OidcCallbackResultDTO oidcCallbackResult =
         this.oidcCallbackManager.processCallback(state, oidcProcessId, code, error);
     String htmlForRedirect = RedirectUtils.getHtmlForRedirect(oidcCallbackResult.getRedirectUrl());
-    ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.ok();
+    ResponseEntity.BodyBuilder responseBuilder =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore());
 
     if (oidcProcessCookieName != null) {
       ResponseCookie deleteOidcProcessIdCookie =
@@ -192,12 +194,14 @@ class OidcController {
 
     if (oidcActualizeSessionResult.sessionRefreshIsUnavailable()) {
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+          .cacheControl(CacheControl.noStore())
           .header(HttpHeaders.RETRY_AFTER, SESSION_REFRESH_RETRY_AFTER_SECONDS)
           .build();
     }
 
     if (oidcActualizeSessionResult.sessionExists()) {
-      ResponseEntity.HeadersBuilder<?> responseBuilder = ResponseEntity.noContent();
+      ResponseEntity.HeadersBuilder<?> responseBuilder =
+          ResponseEntity.noContent().cacheControl(CacheControl.noStore());
 
       if (oidcActualizeSessionResult.sessionIsRefreshed()) {
         ResponseCookie sessionCookie =
@@ -214,7 +218,7 @@ class OidcController {
       return responseBuilder.build();
     }
 
-    return ResponseEntity.notFound().build();
+    return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
   }
 
   /**
@@ -227,7 +231,8 @@ class OidcController {
   ResponseEntity<?> logout(
       @CookieValue(name = CookieNames.USER_SESSION_ID, required = false)
           @Nullable String userSessionId) {
-    ResponseEntity.HeadersBuilder<?> responseBuilder = ResponseEntity.noContent();
+    ResponseEntity.HeadersBuilder<?> responseBuilder =
+        ResponseEntity.noContent().cacheControl(CacheControl.noStore());
 
     if (userSessionId != null) {
       this.oidcLogoutManager.logout(userSessionId);
