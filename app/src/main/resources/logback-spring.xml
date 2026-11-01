@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-  <include src="resource/org/springframework/boot/logging/logback/defaults.xml" />
+  <include resource="org/springframework/boot/logging/logback/defaults.xml" />
   <include resource="logback-properties.xml" optional="true"/>
 
   <property name="LOG_DIR" value="./logs"/>
@@ -13,8 +13,7 @@
 
   <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
     <encoder>
-      <pattern>%date [%highlight(%level)] from %cyan(%logger) in %magenta(%thread) -
-        %message%n%xException
+      <pattern>%date [%highlight(%level)] from %cyan(%logger) in %magenta(%thread) - %message%n%xException
       </pattern>
       <charset>utf8</charset>
     </encoder>
@@ -22,7 +21,6 @@
 
   <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
     <file>${LOG_DIR}/${LOG_FILE_NAME}.log</file>
-
     <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
       <fileNamePattern>${LOG_DIR}/archived/${LOG_FILE_NAME}-%d{yyyy-MM-dd}.%i.log.gz
       </fileNamePattern>
@@ -30,7 +28,6 @@
       <maxHistory>30</maxHistory>
       <totalSizeCap>1GB</totalSizeCap>
     </rollingPolicy>
-
     <encoder>
       <pattern>${FILE_LOG_PATTERN}</pattern>
       <charset>utf8</charset>
