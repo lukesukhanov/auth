@@ -70,7 +70,7 @@ public final class OidcActualizeSessionResultDTO {
   }
 
   // endregion
-  // region Nested types
+  // region Types
 
   /** Статус сессии пользователя. */
   public enum Status {

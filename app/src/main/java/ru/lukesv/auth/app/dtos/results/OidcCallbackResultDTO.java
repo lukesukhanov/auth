@@ -54,7 +54,7 @@ public final class OidcCallbackResultDTO {
   }
 
   // endregion
-  // region Nested types
+  // region Types
 
   /** Статус обработки колбека от OIDC провайдера. */
   public enum Status {

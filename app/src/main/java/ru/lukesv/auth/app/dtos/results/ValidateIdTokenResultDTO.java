@@ -44,7 +44,7 @@ public final class ValidateIdTokenResultDTO {
   }
 
   // endregion
-  // region Nested types
+  // region Types
 
   /** Статус проверки ID токена. */
   public enum Status {
