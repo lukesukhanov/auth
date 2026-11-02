@@ -98,7 +98,7 @@ class OidcController {
    * /session}, а куку сессии этот запрос не трогает.
    *
    * @param redirectUrl URL для редиректа пользователя после завершения процесса OIDC.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @PostMapping("/api/v1/oidc/login")
   ResponseEntity<?> login(@RequestParam String redirectUrl) {
@@ -132,7 +132,7 @@ class OidcController {
    * @param state Строка, связывающая OIDC процесс и колбек от OIDC провайдера.
    * @param code Код авторизации.
    * @param error Ошибка.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @GetMapping("/api/v1/oidc/callback")
   ResponseEntity<?> processCallback(
@@ -225,7 +225,7 @@ class OidcController {
    * Выходит из системы.
    *
    * @param userSessionId ID сессии пользователя.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @PostMapping("/api/v1/oidc/logout")
   ResponseEntity<?> logout(
@@ -255,7 +255,7 @@ class OidcController {
    * Закрывает сессию пользователя по запросу OIDC провайдера (back-channel logout).
    *
    * @param logoutToken Logout token.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @PostMapping(
       path = "/api/v1/oidc/backchannel-logout",
