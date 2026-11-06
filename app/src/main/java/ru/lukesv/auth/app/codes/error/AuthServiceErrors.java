@@ -10,19 +10,19 @@ import ru.lukesv.shared.starters.service.codes.ServiceError;
 @Getter
 public enum AuthServiceErrors implements ServiceError {
   // region Enum constants
-  // region 003.0000 OIDC
+  // region 002.0000 OIDC
 
   /** Некорректный формат URL для редиректа пользователя. */
-  INCORRECT_REDIRECT_URL_FORMAT("003.0001", "oidc.incorrectRedirectUrlFormat"),
+  INCORRECT_REDIRECT_URL_FORMAT("002.0001", "oidc.incorrectRedirectUrlFormat"),
 
   /** Недопустимый хост URL для редиректа пользователя. */
-  NOT_ALLOWED_REDIRECT_URL_HOST("003.0002", "oidc.notAllowedRedirectUrlHost"),
+  NOT_ALLOWED_REDIRECT_URL_HOST("002.0002", "oidc.notAllowedRedirectUrlHost"),
 
   /** Недопустимая схема URL для редиректа пользователя. */
-  NOT_ALLOWED_REDIRECT_URL_SCHEME("003.0003", "oidc.notAllowedRedirectUrlScheme"),
+  NOT_ALLOWED_REDIRECT_URL_SCHEME("002.0003", "oidc.notAllowedRedirectUrlScheme"),
 
   /** Некорректный logout token в запросе на back-channel logout. */
-  INCORRECT_LOGOUT_TOKEN("003.0004", "oidc.incorrectLogoutToken");
+  INCORRECT_LOGOUT_TOKEN("002.0004", "oidc.incorrectLogoutToken");
 
   // endregion
   // endregion
