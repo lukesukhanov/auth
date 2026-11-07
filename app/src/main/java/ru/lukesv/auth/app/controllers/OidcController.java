@@ -101,7 +101,7 @@ class OidcController {
    * @return Ответ.
    */
   @PostMapping("/api/v1/oidc/login")
-  ResponseEntity<?> login(@RequestParam String redirectUrl) {
+  ResponseEntity<OidcLoginResponseDTO> login(@RequestParam String redirectUrl) {
     OidcLoginRequestValidator.Result validationResult =
         this.oidcLoginRequestValidator.validate(redirectUrl);
     CreateOidcProcessResultDTO createOidcProcessResult =
@@ -116,10 +116,11 @@ class OidcController {
             .httpOnly(true)
             .maxAge(this.oidcProperties.getLoginProcessTtl())
             .build();
+    OidcLoginResponseDTO responseBody = OidcLoginResponseDTO.of(createOidcProcessResult);
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .header(HttpHeaders.SET_COOKIE, oidcProcessIdCookie.toString())
-        .body(OidcLoginResponseDTO.of(createOidcProcessResult));
+        .body(responseBody);
   }
 
   /**
@@ -135,7 +136,7 @@ class OidcController {
    * @return Ответ.
    */
   @GetMapping("/api/v1/oidc/callback")
-  ResponseEntity<?> processCallback(
+  ResponseEntity<String> processCallback(
       HttpServletRequest request,
       @RequestParam(required = false) @Nullable String state,
       @RequestParam(required = false) @Nullable String code,
@@ -265,7 +266,7 @@ class OidcController {
     OidcBackchannelLogoutRequestValidator.Result validationResult =
         this.oidcBackchannelLogoutRequestValidator.validate(logoutToken);
     this.oidcBackchannelLogoutManager.logout(validationResult.getOidcSessionId());
-    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).build();
+    return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
   }
 
   // endregion
