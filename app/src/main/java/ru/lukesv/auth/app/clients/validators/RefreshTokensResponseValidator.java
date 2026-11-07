@@ -6,7 +6,6 @@ import java.time.Duration;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -311,7 +310,6 @@ public class RefreshTokensResponseValidator {
    * Результат валидации ответа OIDC провайдера на запрос на обмен refresh токена на новые токены.
    */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Builder(access = AccessLevel.PRIVATE)
   @Getter
   public static final class Result {
     // region Fields
@@ -333,12 +331,7 @@ public class RefreshTokensResponseValidator {
 
     private static Result of(
         String accessToken, Duration accessTokenTtl, String idToken, String refreshToken) {
-      return Result.builder()
-          .accessToken(accessToken)
-          .accessTokenTtl(accessTokenTtl)
-          .idToken(idToken)
-          .refreshToken(refreshToken)
-          .build();
+      return new Result(accessToken, accessTokenTtl, idToken, refreshToken);
     }
 
     // endregion

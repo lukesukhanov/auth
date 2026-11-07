@@ -1,14 +1,12 @@
 package ru.lukesv.auth.app.dtos.results;
 
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 /** Результат обработки колбека от OIDC провайдера. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class OidcCallbackResultDTO {
   // region Fields
@@ -30,19 +28,12 @@ public final class OidcCallbackResultDTO {
   // region Factories
 
   public static OidcCallbackResultDTO forNotCreatedSession(String redirectUrl) {
-    return OidcCallbackResultDTO.builder()
-        .status(Status.SESSION_NOT_CREATED)
-        .redirectUrl(redirectUrl)
-        .build();
+    return new OidcCallbackResultDTO(Status.SESSION_NOT_CREATED, null, redirectUrl);
   }
 
   public static OidcCallbackResultDTO forCreatedSession(
       String createdUserSessionId, String redirectUrl) {
-    return OidcCallbackResultDTO.builder()
-        .status(Status.SESSION_CREATED)
-        .createdUserSessionId(createdUserSessionId)
-        .redirectUrl(redirectUrl)
-        .build();
+    return new OidcCallbackResultDTO(Status.SESSION_CREATED, createdUserSessionId, redirectUrl);
   }
 
   // endregion

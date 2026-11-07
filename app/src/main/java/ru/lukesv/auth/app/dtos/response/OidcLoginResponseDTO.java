@@ -1,14 +1,11 @@
 package ru.lukesv.auth.app.dtos.response;
 
-import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import ru.lukesv.auth.app.dtos.results.CreateOidcProcessResultDTO;
 
 /** Тело ответа для создания нового процесса OIDC. */
 @RequiredArgsConstructor
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class OidcLoginResponseDTO {
   // region Fields
@@ -20,9 +17,7 @@ public final class OidcLoginResponseDTO {
   // region Factories
 
   public static OidcLoginResponseDTO of(CreateOidcProcessResultDTO createOidcProcessResult) {
-    return OidcLoginResponseDTO.builder()
-        .redirectUrlToOidcProvider(createOidcProcessResult.getRedirectToOidcProviderUrl())
-        .build();
+    return new OidcLoginResponseDTO(createOidcProcessResult.getRedirectToOidcProviderUrl());
   }
 
   // endregion

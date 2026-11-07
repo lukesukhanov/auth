@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -190,7 +189,6 @@ public class OidcBackchannelLogoutRequestValidator {
 
   /** Результат валидации запроса OIDC провайдера на back-channel logout. */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Builder(access = AccessLevel.PRIVATE)
   @Getter
   public static final class Result {
     // region Fields
@@ -202,7 +200,7 @@ public class OidcBackchannelLogoutRequestValidator {
     // region Factories
 
     private static Result of(String oidcSessionId) {
-      return Result.builder().oidcSessionId(oidcSessionId).build();
+      return new Result(oidcSessionId);
     }
 
     // endregion

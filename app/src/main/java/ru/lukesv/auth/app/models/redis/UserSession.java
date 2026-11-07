@@ -1,8 +1,6 @@
 package ru.lukesv.auth.app.models.redis;
 
 import java.time.Instant;
-import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import ru.lukesv.auth.app.dtos.service.OidcTokensDTO;
@@ -10,7 +8,6 @@ import ru.lukesv.shared.utils.JwtUtils;
 
 /** Сессия пользователя. */
 @RequiredArgsConstructor
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class UserSession {
   // region Fields
@@ -59,16 +56,15 @@ public final class UserSession {
             .orElseThrow(
                 () -> new IllegalArgumentException("ID token doesn't contain claim 'exp'"));
     String refreshToken = tokens.getRefreshToken();
-    return UserSession.builder()
-        .oidcProviderSessionId(oidcSessionId)
-        .accessToken(accessToken)
-        .accessTokenExpiresDate(accessTokenExpiresDate)
-        .idToken(idToken)
-        .idTokenExpiresDate(idTokenExpiresDate)
-        .nonce(nonce)
-        .refreshToken(refreshToken)
-        .createdDate(createdDate)
-        .build();
+    return new UserSession(
+        oidcSessionId,
+        accessToken,
+        accessTokenExpiresDate,
+        idToken,
+        idTokenExpiresDate,
+        nonce,
+        refreshToken,
+        createdDate);
   }
 
   // endregion

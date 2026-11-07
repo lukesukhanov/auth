@@ -1,15 +1,12 @@
 package ru.lukesv.auth.app.models.redis;
 
 import java.util.UUID;
-import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import ru.lukesv.shared.utils.SecretUtils;
 
 /** Процесс OIDC. */
 @RequiredArgsConstructor
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class OidcProcess {
   // region Fields
@@ -36,12 +33,7 @@ public final class OidcProcess {
     String id = UUID.randomUUID().toString();
     String codeVerifier = SecretUtils.createSecret();
     String nonce = SecretUtils.createSecret();
-    return OidcProcess.builder()
-        .id(id)
-        .codeVerifier(codeVerifier)
-        .nonce(nonce)
-        .redirectUrl(redirectUrl)
-        .build();
+    return new OidcProcess(id, codeVerifier, nonce, redirectUrl);
   }
 
   // endregion

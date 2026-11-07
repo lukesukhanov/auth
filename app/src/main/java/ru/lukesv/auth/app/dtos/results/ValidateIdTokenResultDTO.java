@@ -2,14 +2,12 @@ package ru.lukesv.auth.app.dtos.results;
 
 import com.nimbusds.jwt.JWTClaimsSet;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 /** Результат валидации ID токена. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class ValidateIdTokenResultDTO {
   // region Fields
@@ -24,11 +22,11 @@ public final class ValidateIdTokenResultDTO {
   // region Factories
 
   public static ValidateIdTokenResultDTO forPassedValidation(JWTClaimsSet claims) {
-    return ValidateIdTokenResultDTO.builder().status(Status.PASSED).claims(claims).build();
+    return new ValidateIdTokenResultDTO(Status.PASSED, claims);
   }
 
   public static ValidateIdTokenResultDTO forFailedValidation() {
-    return ValidateIdTokenResultDTO.builder().status(Status.FAILED).build();
+    return new ValidateIdTokenResultDTO(Status.FAILED, null);
   }
 
   // endregion

@@ -4,7 +4,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -133,7 +132,6 @@ public class OidcLoginRequestValidator {
    * пользователя.
    */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Builder(access = AccessLevel.PRIVATE)
   @Getter
   public static final class Result {
     // region Fields
@@ -145,7 +143,7 @@ public class OidcLoginRequestValidator {
     // region Factories
 
     private static Result of(String redirectUrl) {
-      return Result.builder().redirectUrl(redirectUrl).build();
+      return new Result(redirectUrl);
     }
 
     // endregion

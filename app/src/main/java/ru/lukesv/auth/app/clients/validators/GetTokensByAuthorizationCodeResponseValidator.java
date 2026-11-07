@@ -5,7 +5,6 @@ import java.text.ParseException;
 import java.time.Duration;
 import java.util.Objects;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -218,7 +217,6 @@ public class GetTokensByAuthorizationCodeResponseValidator {
 
   /** Результат валидации ответа OIDC провайдера на запрос на обмен кода авторизации на токены. */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Builder(access = AccessLevel.PRIVATE)
   @Getter
   public static final class Result {
     // region Fields
@@ -247,13 +245,7 @@ public class GetTokensByAuthorizationCodeResponseValidator {
         String idToken,
         String refreshToken,
         String oidcSessionId) {
-      return Result.builder()
-          .accessToken(accessToken)
-          .accessTokenTtl(accessTokenTtl)
-          .idToken(idToken)
-          .refreshToken(refreshToken)
-          .oidcSessionId(oidcSessionId)
-          .build();
+      return new Result(accessToken, accessTokenTtl, idToken, refreshToken, oidcSessionId);
     }
 
     // endregion

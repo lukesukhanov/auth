@@ -2,13 +2,11 @@ package ru.lukesv.auth.app.dtos.results;
 
 import java.util.EnumSet;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /** Результат актуализации сессии пользователя. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class OidcActualizeSessionResultDTO {
   // region Fields
@@ -20,25 +18,19 @@ public final class OidcActualizeSessionResultDTO {
   // region Factories
 
   public static OidcActualizeSessionResultDTO forClosedSession() {
-    return OidcActualizeSessionResultDTO.builder().status(Status.SESSION_CLOSED).build();
+    return new OidcActualizeSessionResultDTO(Status.SESSION_CLOSED);
   }
 
   public static OidcActualizeSessionResultDTO forUnavailableRefresh() {
-    return OidcActualizeSessionResultDTO.builder()
-        .status(Status.SESSION_REFRESH_UNAVAILABLE)
-        .build();
+    return new OidcActualizeSessionResultDTO(Status.SESSION_REFRESH_UNAVAILABLE);
   }
 
   public static OidcActualizeSessionResultDTO forNotRefreshedSession() {
-    return OidcActualizeSessionResultDTO.builder()
-        .status(Status.SESSION_CONTINUES_WITHOUT_REFRESH)
-        .build();
+    return new OidcActualizeSessionResultDTO(Status.SESSION_CONTINUES_WITHOUT_REFRESH);
   }
 
   public static OidcActualizeSessionResultDTO forRefreshedSession() {
-    return OidcActualizeSessionResultDTO.builder()
-        .status(Status.SESSION_CONTINUES_AFTER_REFRESH)
-        .build();
+    return new OidcActualizeSessionResultDTO(Status.SESSION_CONTINUES_AFTER_REFRESH);
   }
 
   // endregion
