@@ -14,7 +14,4 @@ plugins {
 
 rootProject.name = "auth"
 
-include(
-    "app",
-    "shared",
-)
+include("app", "shared")

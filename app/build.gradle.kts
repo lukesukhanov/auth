@@ -5,5 +5,4 @@ plugins {
 dependencies {
     implementation(projects.shared)
     implementation(libs.shared.redis.starter)
-    testImplementation(libs.testcontainers)
 }
