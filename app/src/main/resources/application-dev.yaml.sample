@@ -32,16 +32,16 @@ ru.lukesv:
     client-secret: 12345678
 
     # URL клиента OIDC для редиректа пользователя после его аутентификации на провайдере OIDC.
-    client-redirect-url: https://<site>:<index>443/api/v1/oidc/callback
+    client-redirect-url: https://<site>/api/v1/oidc/callback
 
     # Список допустимых базовых URL для редиректа пользователя после завершения процесса OIDC.
     # Базовые URL должны быть заданы в нижнем регистре в формате https://<host>:<port>.
     allowed-base-urls-for-user-redirect:
-      - https://<site>:<index>443
+      - https://<site>:443
 
     # URL для редиректа пользователя после неудачного колбека, если процесс OIDC с исходным URL для
     # редиректа не найден. Должен использовать схему https.
-    default-user-redirect-url: https://<site>:<index>443/login
+    default-user-redirect-url: https://<site>/login
 
   # Настройки redis.
   redis:
