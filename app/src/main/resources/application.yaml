@@ -1,7 +1,7 @@
 # Настройки сервера.
 server:
   # Порт.
-  port: ${SERVER_PORT}
+  port: 80
 
   # Настройки tomcat.
   tomcat:
