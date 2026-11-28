@@ -1,27 +1,31 @@
 # auth
 
-OIDC-вход GradeUp и сессии пользователей в Redis. Сервис принимает браузерные запросы только
-через nginx и работает на порту `30100`.
+OIDC-сервис: вход через внешнего провайдера и сессии пользователей в Redis. Сервис можно
+использовать как общий компонент аутентификации для разных проектов; он не хранит пользователей
+и не знает о бизнес-домене.
 
 ## Стек
 
 - Java 25, Spring Boot 4.1.1, Gradle 9.8.1
-- Keycloak как OIDC-провайдер
+- Внешний OIDC-провайдер (например, Keycloak)
 - Redis 8.x (Jedis, Lua, `HSETEX`)
 - Error Prone + NullAway, Spotless
 
 ## Как устроен вход
 
-1. UI вызывает `POST /api/v1/oidc/login?redirectUrl=...`.
+1. Клиент вызывает `POST /api/v1/oidc/login?redirectUrl=...`.
 2. Auth создаёт процесс OIDC в Redis и возвращает URL провайдера. На каждый `state` ставится
    отдельная HttpOnly-cookie процесса.
 3. Провайдер возвращает браузер на `GET /api/v1/oidc/callback`.
 4. Auth атомарно забирает процесс из Redis, обменивает код на токены, проверяет ID token и
    создаёт сессию в Redis. В браузер ставится `userSessionId`.
-5. Дальше UI ходит в `web-bff`; BFF читает сессию из Redis и передаёт access token в
-   `gradeup-learning`.
-6. Токены обновляет только auth. UI при `401` вызывает `/api/v1/oidc/session` и повторяет
-   исходный запрос один раз.
+5. Дальше клиент или API-шлюз читает сессию из Redis. Токены обновляет только auth: клиент при
+   `401` вызывает `/api/v1/oidc/session` и повторяет исходный запрос один раз.
+
+```text
+браузер -> auth -> OIDC provider
+браузер -> API-шлюз -> Redis (чтение сессии)
+```
 
 ## Эндпойнты
 
@@ -33,7 +37,7 @@ OIDC-вход GradeUp и сессии пользователей в Redis. Се�
 | `GET` | `/callback?state&code&error` | Завершить вход, создать сессию и вернуть HTML-редирект. |
 | `GET` | `/session` | Проверить и при необходимости обновить сессию. |
 | `POST` | `/logout` | Закрыть сессию и удалить cookie. |
-| `POST` | `/backchannel-logout` | Закрыть сессию по logout token от Keycloak (form `logout_token`). |
+| `POST` | `/backchannel-logout` | Закрыть сессию по logout token от провайдера (form `logout_token`). |
 
 Семантика `/session`:
 
@@ -47,7 +51,7 @@ OIDC-вход GradeUp и сессии пользователей в Redis. Се�
 
 | Переменная | Назначение |
 |---|---|
-| `OIDC_PROVIDER_BASE_URL` | Базовый URL провайдера, например `https://gradeup1.ru`. |
+| `OIDC_PROVIDER_BASE_URL` | Базовый URL провайдера, например `https://sso.example.com`. |
 | `OIDC_PROVIDER_AUTHORIZATION_ENDPOINT` | Путь authorization endpoint. |
 | `OIDC_PROVIDER_TOKEN_ENDPOINT` | Путь token endpoint. |
 | `OIDC_PROVIDER_JWKS_ENDPOINT` | Путь JWKS endpoint. |
@@ -58,44 +62,58 @@ OIDC-вход GradeUp и сессии пользователей в Redis. Се�
 | `ALLOWED_BASE_URLS_FOR_USER_REDIRECT` | Список разрешённых базовых URL для редиректа после входа. |
 | `DEFAULT_USER_REDIRECT_URL` | Fallback-редирект при неизвестном процессе входа. |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB_INDEX`, `REDIS_LOGIN`, `REDIS_PASSWORD` | Подключение к Redis. |
-| `SERVER_PORT` | Порт сервиса; в dev/prod задаётся как `30100`. |
+| `SERVER_PORT` | Порт сервиса. |
 
 ## Локальный запуск
 
-Сначала опубликуйте общие артефакты:
+Сначала опубликуйте `shared`:
 
 ```bash
 (cd ../shared && ./gradlew publishToMavenLocal)
 ```
 
-Затем создайте локальный конфиг из sample и подставьте значения:
+Создайте локальный конфиг из sample и подставьте значения:
 
 ```bash
 cp app/src/main/resources/application-dev.yaml.sample app/src/main/resources/application-dev.yaml
 ```
 
-Для dev нужен поднятый стек из `../gradeup-devops/dev` и доверие dev-сертификату:
+В sample есть плейсхолдеры `<index>`, `<realm>`, `<site>`, `<projectName_auth>` и `...` —
+замените их под своё окружение. Для запуска нужны OIDC-провайдер и Redis.
+
+Если провайдер или reverse proxy использует самоподписанный сертификат, добавьте его в
+truststore и запускайте так:
 
 ```bash
-source ../gradeup-devops/dev/tls/.env
 SPRING_PROFILES_ACTIVE=dev ./gradlew --no-daemon :app:bootRun
 ```
 
 `--no-daemon` важен: уже запущенный Gradle daemon проигнорирует `JAVA_TOOL_OPTIONS`.
-Открывать приложение нужно через `https://dev.gradeup1.ru`, а не напрямую на `:30100`:
-Secure-cookie и OIDC redirect привязаны к origin.
+Открывайте приложение через тот же origin, на который настроены redirect URI и Secure-cookie:
+прямой порт может ломать OIDC-редирект.
 
 ## Redis-контракт
 
 | Ключ | Содержимое |
 |---|---|
-| `userSession` | Хеш `id -> JSON UserSession`. BFF читает только `accessToken` и `accessTokenExpiresDate`. |
+| `userSession` | Хеш `id -> JSON UserSession`. Потребители сессии обычно читают только `accessToken` и `accessTokenExpiresDate`. |
 | `oidcProcess` | Процессы входа по `state`, TTL `login-process-ttl`. |
 | `oidcSessionUserSession` | Связка `sid` OIDC-сессии с ID сессии пользователя. |
 | `userSessionLock:<id>` | Лок обновления сессии, `SET NX PX`, снятие через Lua только владельцем. |
 
 Redis нужен версии 8.x: используются `HSETEX` и атомарные Lua-скрипты. Константы ключей и имён
-cookie лежат в модуле `shared` и общие с `web-bff`.
+cookie лежат в модуле `shared` этого репозитория и должны использоваться потребителями вместо
+строковых литералов.
+
+## Как использовать в другом проекте
+
+- Зарегистрируйте OIDC-клиент с Authorization Code + PKCE и redirect URI на `/api/v1/oidc/callback`.
+- Настройте `ALLOWED_BASE_URLS_FOR_USER_REDIRECT`: в список должны входить только доверенные
+  origin'ы, иначе получится open redirect.
+- Сессия — HttpOnly-cookie `userSessionId` с `Path=/api`; клиент не должен хранить токены.
+- API-шлюз или сервис читает `userSession` из Redis и проверяет срок действия access token.
+- Не добавляйте обновление токенов в клиент или шлюз: это ответственность auth.
+- Для нескольких экземпляров auth нужен общий Redis и одинаковый набор OIDC-настроек.
 
 ## Сборка и проверка
 
@@ -115,9 +133,7 @@ cookie лежат в модуле `shared` и общие с `web-bff`.
 - Back-channel logout не ждёт лок: провайдер синхронно ждёт ответа.
 - `redirectUrl` должен быть `https` и входить в `allowed-base-urls-for-user-redirect`.
 
-## Связанные репозитории
+## Соседние репозитории
 
-- [`shared`](../shared/README.md)
-- [`web-bff`](../web-bff/README.md)
-- [`gradeup-ui`](../gradeup-ui/README.md)
-- [`gradeup-devops`](../gradeup-devops/README.md)
+- [`shared`](../shared/README.md) — общие библиотеки и контракты.
+- [`web-bff`](../web-bff/README.md) — API-шлюз, который может читать сессию из Redis.
