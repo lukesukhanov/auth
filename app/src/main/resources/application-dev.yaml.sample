@@ -7,8 +7,8 @@ server:
 ru.lukesv:
   # Настройки OIDC.
   oidc:
-    # Базовый URL провайдера OIDC в формате https://<host>:<port>.
-    provider-base-url: https://dev.gradeup1.ru
+    # Базовый URL провайдера OIDC.
+    provider-base-url: ...
 
     # Эндпойнт провайдера OIDC для аутентификации пользователя.
     provider-authorization-endpoint: /realms/<realm>/protocol/openid-connect/auth
