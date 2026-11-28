@@ -9,7 +9,7 @@ pluginManagement {
 }
 
 plugins {
-    id("ru.lukesv.shared.dependencies") version "0.0.0-SNAPSHOT"
+    id("ru.lukesv.shared.dependencies") version "1.0.0"
 }
 
 rootProject.name = "auth"
