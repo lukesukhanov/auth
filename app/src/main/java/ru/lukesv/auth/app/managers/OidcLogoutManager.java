@@ -49,7 +49,7 @@ public class OidcLogoutManager {
     }
 
     try {
-      this.logoutWithoutLock(userSessionId);
+      this.logoutWithoutLock(userSessionId, true);
     } finally {
       if (lockIsAcquired) {
         this.userSessionLockService.release(userSessionId, lockOwnerToken);
@@ -64,12 +64,15 @@ public class OidcLogoutManager {
    * ожидание лока, пока идёт обновление токенов, задержало бы выход на провайдере.<br>
    * Без лока выход остаётся корректным: идущее параллельно обновление, не найдя сессию, само
    * отзовёт полученные новые токены. Если обновление записало их между чтением и удалением сессии,
-   * они не отзываются, но провайдер и так завершает эту OIDC сессию.
+   * они не отзываются, но провайдер и так завершает эту OIDC сессию.<br>
+   * Токены у провайдера не отзываются: он уже завершает сессию. Синхронный вызов {@code /revoke}
+   * удаляет offline client session раньше, чем Keycloak успевает её detach, и приводит к {@code
+   * OptimisticLockException} и HTTP 500 в Account Console.
    *
    * @param userSessionId ID сессии пользователя.
    */
   public void logoutWithoutWaitingForLock(String userSessionId) {
-    this.logoutWithoutLock(userSessionId);
+    this.logoutWithoutLock(userSessionId, false);
   }
 
   // endregion
@@ -86,8 +89,9 @@ public class OidcLogoutManager {
    * её. Если связку прочитать не удалось, токены отзываются, как обычно.
    *
    * @param userSessionId ID сессии пользователя.
+   * @param revokeTokens Отзывать ли токены у провайдера.
    */
-  private void logoutWithoutLock(String userSessionId) {
+  private void logoutWithoutLock(String userSessionId, boolean revokeTokens) {
     Optional<UserSession> userSessionOpt = this.userSessionService.get(userSessionId);
 
     if (userSessionOpt.isEmpty()) {
@@ -118,8 +122,10 @@ public class OidcLogoutManager {
       return;
     }
 
-    this.oidcProviderClient.revokeTokensQuietly(
-        userSession.getRefreshToken(), userSession.getAccessToken());
+    if (revokeTokens) {
+      this.oidcProviderClient.revokeTokensQuietly(
+          userSession.getRefreshToken(), userSession.getAccessToken());
+    }
   }
 
   // endregion
